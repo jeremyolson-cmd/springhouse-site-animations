@@ -22,6 +22,9 @@
   var gsap = window.gsap;
   var ScrollTrigger = window.ScrollTrigger;
   gsap.registerPlugin(ScrollTrigger);
+  // iOS Safari: the address bar sliding in and out changes the viewport height mid-scroll. Without this,
+  // ScrollTrigger recalculates every trigger and parallax offset on each change and the page jumps.
+  try { ScrollTrigger.config({ ignoreMobileResize: true }); } catch (e) {}
   var hasSplit = !!window.SplitText;
   if (hasSplit) gsap.registerPlugin(window.SplitText);
 
@@ -135,6 +138,7 @@
 
     all('[data-parallax]').forEach(function (el) {
       var f = num(el.getAttribute('data-parallax'), 0);
+      if (!wide) return; // parallax offsets follow window height, which moves with the mobile address bar
       if (!f) return;
       var k = wide ? 1 : 0.5;
       var trigger = el.closest('section') || el.parentElement || el;
